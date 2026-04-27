@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M. Riquelme - 5º4 Electromecánica</title>
+    <script src="https://cdn.tailwindcss.com">
+    // Cuaderno de notas logic
+    const studentId = 'maxi';
+    const noteEl = document.getElementById('studentNote');
+    const imgUpload = document.getElementById('imageUpload');
+    const noteImage = document.getElementById('noteImage');
+    const imgContainer = document.getElementById('imagePreviewContainer');
+    const removeImgBtn = document.getElementById('removeImageBtn');
+    const saveBtn = document.getElementById('saveBtn');
+
+    // Load saved data
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedNote = localStorage.getItem(`nota_${studentId}`);
+        const savedImage = localStorage.getItem(`img_${studentId}`);
+        
+        if (savedNote) noteEl.value = savedNote;
+        if (savedImage) {
+            noteImage.src = savedImage;
+            imgContainer.classList.remove('hidden');
+        }
+    });
+
+    // Handle image upload
+    imgUpload.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                noteImage.src = event.target.result;
+                imgContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Remove image
+    removeImgBtn.addEventListener('click', () => {
+        noteImage.src = '';
+        imgContainer.classList.add('hidden');
+        imgUpload.value = '';
+    });
+
+    // Save functionality
+    saveBtn.addEventListener('click', () => {
+        localStorage.setItem(`nota_${studentId}`, noteEl.value);
+        if (!imgContainer.classList.contains('hidden')) {
+            localStorage.setItem(`img_${studentId}`, noteImage.src);
+        } else {
+            localStorage.removeItem(`img_${studentId}`);
+        }
+        
+        // Show success feedback
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-check"></i> ¡Guardado!';
+        saveBtn.style.backgroundColor = '#10B981'; // Tailwind green-500
+        setTimeout(() => {
+            saveBtn.innerHTML = originalText;
+            saveBtn.style.backgroundColor = '#C84B31';
+        }, 2000);
+    });
+</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bordo: #C84B31;
+            --azul: #3FB8AF;
+            --amarillo: #F9C74F;
+            --naranja: #F8961E;
+            --lavanda: #9B5DE5;
+            --rosa: #F15BB5;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .bordo-bg { background-color: var(--bordo); }
+        .text-bordo { color: var(--bordo); }
+        .azul-bg { background-color: var(--azul); }
+        .text-azul { color: var(--azul); }
+        .amarillo-bg { background-color: var(--amarillo); }
+        .text-amarillo { color: var(--amarillo); }
+        .naranja-bg { background-color: var(--naranja); }
+        .text-naranja { color: var(--naranja); }
+        .lavanda-bg { background-color: var(--lavanda); }
+        .text-lavanda { color: var(--lavanda); }
+        .rosa-bg { background-color: var(--rosa); }
+        .text-rosa { color: var(--rosa); }
+        .slide-fade { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-soft {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--bordo) 0%, #E85D4E 100%);
+            color: white;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(200, 75, 49, 0.4);
+        }
+        .cascade-item {
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+        .cascade-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .cascade-header {
+            width: 100%;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-align: left;
+            color: #374151;
+            transition: background 0.2s;
+        }
+        .cascade-header:hover { background: rgba(0,0,0,0.02); }
+        .cascade-icon { transition: transform 0.3s ease; color: #9CA3AF; }
+        .cascade-item.active .cascade-icon { transform: rotate(180deg); }
+        .cascade-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+            padding: 0 18px;
+            font-size: 0.85rem;
+            color: #4B5563;
+            line-height: 1.5;
+        }
+        .cascade-item.active .cascade-body {
+            max-height: 500px;
+            padding: 0 18px 16px;
+        }
+    </style>
+<style>
+  html { font-size: clamp(12px, 1vw + 10px, 18px); }
+  * { box-sizing: border-box; }
+  img, video { max-width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<header class="bg-white/90 backdrop-blur border-b p-4 flex justify-between items-center shadow-sm">
+    <div class="flex items-center gap-3">
+        <div class="p-2 bordo-bg rounded-lg text-white shadow-lg"><i class="fas fa-microchip"></i></div>
+        <div>
+            <h1 class="text-xs font-bold text-gray-500 uppercase tracking-wider">E.E.S.T. "Ing. Álvarez Condarco"</h1>
+            <p class="text-sm font-black text-gray-800 tracking-tight">5º4 ELECTROMECÁNICA</p>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow flex items-center justify-center p-6"><div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="slide-fade w-full max-w-2xl">
+        <div class="text-center mb-6">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-100 to-orange-100 flex items-center justify-center text-[#C84B31] text-3xl shadow-lg">
+                <i class="fas fa-user"></i>
+            </div>
+            <h3 id="canva_name_maxi" data-canva-field="name" contenteditable="true" class="text-3xl font-black text-bordo">M. Riquelme</h3>
+            <p id="canva_subtitle_maxi" data-canva-field="subtitle" contenteditable="true" class="text-xs text-gray-400 font-bold uppercase tracking-widest">5º4 Electromecánica</p>
+        </div>
+        <div class="w-full">
+            <div class="cascade-item">
+                <button class="cascade-header">
+                    <span><i class="fas fa-book-open mr-2 text-[#C84B31]"></i> 1. Introducción a la Ley Cero</span>
+                    <i class="fas fa-chevron-down cascade-icon"></i>
+                </button>
+                <div class="cascade-body">
+                    La Ley Cero establece que si dos cuerpos están en equilibrio térmico con un tercero, están en equilibrio entre sí. Este principio fundamental permite definir una escala de temperatura objetiva y medible, sentando las bases para toda la termodinámica moderna.
+                </div>
+            </div>
+            <div class="cascade-item">
+                <button class="cascade-header">
+                    <span><i class="fas fa-balance-scale mr-2 text-[#C84B31]"></i> 2. Equilibrio Térmico</span>
+                    <i class="fas fa-chevron-down cascade-icon"></i>
+                </button>
+                <div class="cascade-body">
+                    El equilibrio térmico ocurre cuando no hay transferencia neta de energía entre sistemas. Es la base para la calibración de instrumentos de medición sin necesidad de contacto directo entre los cuerpos originales, facilitando estandarización industrial.
+                </div>
+            </div>
+            <div class="cascade-item">
+                <button class="cascade-header">
+                    <span><i class="fas fa-industry mr-2 text-[#C84B31]"></i> 3. Aplicaciones Industriales</span>
+                    <i class="fas fa-chevron-down cascade-icon"></i>
+                </button>
+                <div class="cascade-body">
+                    En la industria electromecánica, la Ley Cero permite el diseño de sistemas de control térmico precisos, hornos de tratamiento térmico, calderas y sistemas de refrigeración con sensores calibrados universalmente según estándares internacionales.
+                </div>
+            </div>
+            <div class="cascade-item">
+                <button class="cascade-header">
+                    <span><i class="fas fa-check-circle mr-2 text-[#C84B31]"></i> 4. Conclusiones del Análisis</span>
+                    <i class="fas fa-chevron-down cascade-icon"></i>
+                </button>
+                <div class="cascade-body">
+                    La comprensión de la Ley Cero es esencial para cualquier técnico electromecánico, ya que garantiza la fiabilidad de las mediciones térmicas en procesos industriales críticos donde la precisión define la calidad del producto final.
+                </div>
+            </div>
+        </div>
+        <!-- Mi Cuaderno de Notas -->
+        <div class="mt-8 p-6 bg-white rounded-2xl shadow-lg border-t-4" style="border-color: #C84B31;">
+            <h4 class="text-xl font-bold mb-4 flex items-center gap-2" style="color: #C84B31;">
+                <i class="fas fa-book"></i> Mi Cuaderno de Notas
+            </h4>
+            <textarea id="studentNote" class="w-full h-32 p-4 border border-gray-200 rounded-xl outline-none resize-none transition-all" style="outline-color: #C84B31;" placeholder="Escribe tus apuntes aquí..."></textarea>
+            
+            <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg text-sm font-bold text-gray-600 transition-colors flex items-center gap-2 border border-gray-300">
+                    <i class="fas fa-image"></i> Adjuntar Imagen
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                </label>
+                <button id="saveBtn" class="px-6 py-2 rounded-lg text-sm font-bold shadow-md flex items-center gap-2 text-white" style="background-color: #C84B31;">
+                    <i class="fas fa-save"></i> Guardar Notas
+                </button>
+            </div>
+            
+            <div id="imagePreviewContainer" class="mt-4 hidden">
+                <p class="text-xs font-bold text-gray-500 mb-2 uppercase">Imagen Adjunta:</p>
+                <div class="relative inline-block">
+                    <img id="noteImage" src="" alt="Imagen adjunta" class="max-h-48 rounded-lg border border-gray-200 shadow-sm">
+                    <button id="removeImageBtn" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 shadow-md">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-6">
+<a href="Principal.html" class="btn-primary inline-block px-6 py-3 rounded-xl text-sm font-bold shadow-md">
+                <i class="fas fa-arrow-left mr-2"></i> Volver a Inicio
+            </a>
+        </div>
+    </div>
+</div></main>
+
+<script>
+    document.querySelectorAll('.cascade-header').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.closest('.cascade-item');
+            const isActive = item.classList.contains('active');
+            item.parentElement.querySelectorAll('.cascade-item').forEach(i => i.classList.remove('active'));
+            if (!isActive) item.classList.add('active');
+        });
+    });
+</script>
+
+<script src="simulators.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof window.RegisterIfExists === 'function') {
+    window.RegisterIfExists('sim1', function(dt){});
+    window.RegisterIfExists('sim2', function(dt){});
+    window.RegisterIfExists('sim3', function(dt){});
+    window.RegisterIfExists('sim4', function(dt){});
+    window.RegisterIfExists('sim5', function(dt){});
+  }
+});
+</script>
+<section class="my-8 w-full">
+  <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-[#C84B31]">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-[#C84B31]">Globos de Información</h3>
+      <button id="toggleGloboForm" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-3 rounded-lg text-xs">Agregar Globo</button>
+    </div>
+    <div id="globoForm" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <input id="globoTitle" class="p-2 border rounded" placeholder="Título del globo"/>
+      <textarea id="globoContent" class="p-2 border rounded" placeholder="Contenido del globo"></textarea>
+      <button id="addGloboBtn" class="col-span-2 md:col-span-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg text-xs">Agregar</button>
+    </div>
+    <div id="globosContainer" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="globo-info bg-white shadow-md border-l-4 border-[#C84B31] rounded-xl p-4">
+        <h4 class="text-sm font-bold mb-1">Ley Cero — Definición</h4>
+        <p class="text-xs text-gray-700">Si dos cuerpos A y B están en equilibrio térmico con un tercero C, entonces A y B están en equilibrio entre sí.</p>
+      </div>
+      <div class="globo-info bg-white shadow-md border-l-4 border-[#C84B31] rounded-xl p-4">
+        <h4 class="text-sm font-bold mb-1">Máquinas Térmicas — Eficiencia</h4>
+        <p class="text-xs text-gray-700">La eficiencia real está limitada por irreversibilidades; Carnot define el límite superior: η_Carnot = 1 - Tc/Th.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="canva_editor.js"></script>
+<script>
+(function(){
+  const toggleGloboForm = document.getElementById('toggleGloboForm');
+  const globoForm = document.getElementById('globoForm');
+  const addGloboBtn = document.getElementById('addGloboBtn');
+  const globoTitle = document.getElementById('globoTitle');
+  const globoContent = document.getElementById('globoContent');
+  const globosContainer = document.getElementById('globosContainer');
+  if (toggleGloboForm && globoForm && addGloboBtn && globoTitle && globoContent && globosContainer) {
+    globoForm.classList.add('hidden');
+    toggleGloboForm.addEventListener('click', () => globoForm.classList.toggle('hidden'));
+    addGloboBtn.addEventListener('click', () => {
+      const t = globoTitle.value.trim();
+      const c = globoContent.value.trim();
+      if (!t && !c) return;
+      const el = document.createElement('div');
+      el.className = 'globo-info bg-white shadow-md border-l-4 border-[#C84B31] rounded-xl p-4';
+      el.innerHTML = `<h4 class="text-sm font-bold mb-1">${t || 'Globo'}</h4><p class="text-xs text-gray-700">${c}</p>`;
+      globosContainer.appendChild(el);
+      globoTitle.value = '';
+      globoContent.value = '';
+    });
+  }
+})();
+</script>
+  <script>
+  // Remove duplicate Globos sections, keep the first one (per profile)
+  (function(){
+    try {
+      const sections = Array.from(document.querySelectorAll('section.my-8.w-full'));
+      let seen = false;
+      sections.forEach(sec => {
+        if (sec.textContent && sec.textContent.includes('Globos de Información')) {
+          if (!seen) {
+            seen = true;
+          } else {
+            sec.remove();
+          }
+        }
+      });
+    } catch(e) {
+      // ignore
+    }
+  })();
+  </script>
+  </body>
+  </html>
+
